@@ -1,0 +1,169 @@
+{
+  "name": "waste-classifier-student",
+  "version": "2026.11.27",
+  "task": "8-class waste image classification",
+  "classes": [
+    "cardboard",
+    "electronic",
+    "foodwaste",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "textile"
+  ],
+  "teacher": {
+    "backbone": "facebook/dinov3-vit7b16-pretrain-lvd1689m (6.7B params, frozen)",
+    "head": "StandardScaler + LogisticRegression",
+    "role": "preliminary-round model, unchanged"
+  },
+  "student": {
+    "backbone": "timm/vit_base_patch16_dinov3.lvd1689m (86M params, frozen)",
+    "feature": "L2([CLS || mean patch]) 1536-d",
+    "head": "StandardScaler + LogisticRegression(C=1) + sample weights"
+  },
+  "training_data": {
+    "n_images": 1854,
+    "labels": "teacher pseudo-labels (cluster review + kNN refine)",
+    "class_counts": {
+      "plastic": 305,
+      "cardboard": 242,
+      "foodwaste": 238,
+      "metal": 236,
+      "electronic": 211,
+      "paper": 210,
+      "textile": 208,
+      "glass": 204
+    }
+  },
+  "metrics": {
+    "oof_acc_vs_pseudo_labels": 0.9714,
+    "oof_acc_core_samples": 0.9841,
+    "test_agreement_with_teacher": 0.9729,
+    "test_agreement_with_teacher_5fold": 0.9729,
+    "per_class_agreement": {
+      "cardboard": 0.9833,
+      "electronic": 0.9833,
+      "foodwaste": 1.0,
+      "glass": 1.0,
+      "metal": 0.9333,
+      "paper": 0.9836,
+      "plastic": 0.9032,
+      "textile": 1.0
+    },
+    "confusion_vs_teacher": [
+      [
+        59,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        59,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        60,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        58,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        56,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        60,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0,
+        1,
+        56,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        59
+      ]
+    ],
+    "onnx_max_abs_diff": 3.259629011154175e-07,
+    "test_agreement_with_submitted_csv": 0.9729
+  },
+  "preprocessing": {
+    "denoise": "NLM h=10 if noise_sigma > 6.0",
+    "resize": 224,
+    "normalize": "ImageNet mean/std"
+  },
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "timm": "1.0.31",
+    "onnxruntime": "1.32.0",
+    "sklearn": "1.9.1"
+  },
+  "files": {
+    "backbone.onnx": "b55a38ddf9e913a7bbe2761bf62fb623ffd2296045564cf860267cd1fd003dbe",
+    "head.npz": "394a38c1726a9f2c8f57808d0c60251c88a1fc458486cbc506a1ee5950a81734"
+  },
+  "reference_stats": {
+    "noise_sigma_train_p50": 1.2438180446624756,
+    "noise_sigma_train_p95": 5.957878112792969,
+    "confidence_test_p10": 0.9544804096221924,
+    "class_prior_train": [
+      0.1305,
+      0.1138,
+      0.1284,
+      0.11,
+      0.1273,
+      0.1133,
+      0.1645,
+      0.1122
+    ]
+  }
+}
