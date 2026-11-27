@@ -1,0 +1,23 @@
+# Only the deployable app and the MLOps code are tracked; competition files stay local.
+/*
+!/.gitignore
+!/web/
+!/deploy/
+
+# web
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# deploy
+deploy/.venv/
+deploy/logs/
+deploy/logs_server.txt
+deploy/artifacts/cache/
+deploy/artifacts/teacher/
+deploy/artifacts/*.log
+# full-precision ONNX files live in the model registry, not in git
+deploy/artifacts/model/*.onnx
+__pycache__/
+.playwright-mcp/
