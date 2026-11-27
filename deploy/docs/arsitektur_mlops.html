@@ -1,0 +1,164 @@
+<title>Arsitektur MLOps Pilah Sampah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical diagram for a jury presentation
+   IDEA a plant control-room mimic panel: lanes as process zones, stations on one route, an alarm loop back
+   PICTURE the full pipeline as three coloured zones with stations and one return loop drawn under them
+   COLOUR steel panel, black ink, white cards, alarm red for the feedback loop and gate
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: title + key figures across top, mimic panel full width below; phone: zones stack, route turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#c4ccd3,#20252a);--card:light-dark(#ffffff,#262c32);--ink:light-dark(#0e1113,#eef1f3);--muted:light-dark(#3f4950,#a9b3ba);--line:light-dark(#9aa6b0,#3b444c);--red:light-dark(#d01f14,#ff5a4e);--z1:light-dark(#e9edf0,#1d2226);--z2:light-dark(#dfe5ea,#1a1f23);--z3:light-dark(#eef1f3,#21262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,46px);max-width:22ch}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{margin:12px 0 0;max-width:62ch;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.figs div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.figs b{display:block;font:700 clamp(22px,2.4vw,30px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs small{color:var(--muted);font-size:13px;line-height:1.35;display:block;margin-top:4px}
+.mimic{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.zones{display:grid;grid-template-columns:1.25fr 1fr 1.35fr;gap:10px}
+.zone{border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.zone.z1{background:var(--z1)}.zone.z2{background:var(--z2)}.zone.z3{background:var(--z3)}
+.zh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.zh h2{font-size:17px}
+.zh span{font-size:13px;color:var(--muted)}
+.route{display:flex;flex-direction:column;gap:18px;position:relative;flex:1}
+.st{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;position:relative}
+.st:not(:last-child)::after{content:"";position:absolute;left:22px;bottom:-18px;width:2px;height:18px;background:var(--ink)}
+.st h3{font-size:15px;display:flex;gap:8px;align-items:center}
+.st h3 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font:600 12px Inter,sans-serif;flex:none}
+.st p{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+.st code{font:500 12.5px ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+.st.gate{border:2px solid var(--red)}
+.st.gate h3 i{background:var(--red)}
+.loop{margin-top:10px;border:2px dashed var(--red);border-radius:7px;padding:10px 14px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.loop strong{color:var(--red);font-family:"Inter Tight",sans-serif;font-size:15px}
+.loop ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;font-size:14px}
+.loop li{white-space:nowrap}
+.loop li:not(:last-child)::after{content:"→";margin:0 8px;color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cols h2{font-size:20px;margin-bottom:8px}
+.cols p,.cols li{font-size:15px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:6px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:980px){.zones{grid-template-columns:1fr}.top{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--muted)}}
+</style>
+
+<section class="band">
+<div class="in">
+  <div class="top">
+    <div>
+      <h1>Dari model 7B di Kaggle ke aplikasi web yang bisa dipakai siapa saja</h1>
+      <p class="lede">Model preliminary (DINOv3 ViT-7B) tetap utuh sebagai teacher. Pengetahuannya, yaitu pseudo-label dan bobot sampel, dipindahkan ke student DINOv3 ViT-B/16 yang 78 kali lebih kecil, lalu dikemas ONNX dan dilayani lewat API dengan monitoring dan loop umpan balik.</p>
+    </div>
+    <div class="figs">
+      <div><b>97,3%</b><small>prediksi student sama dengan teacher di 480 gambar test</small></div>
+      <div><b>6,7B → 86M</b><small>parameter backbone, teacher ke student</small></div>
+      <div><b>±0,3 s</b><small>latensi per gambar di CPU (ONNX Runtime)</small></div>
+      <div><b>343 MB</b><small>ukuran model yang dideploy (teacher ~27 GB)</small></div>
+    </div>
+  </div>
+
+  <div class="mimic" role="img" aria-label="Diagram alur MLOps: zona eksperimen, zona rilis, zona produksi, dan loop umpan balik">
+    <div class="zones">
+      <div class="zone z1">
+        <div class="zh"><h2>Eksperimen dan pelatihan</h2><span>offline · Kaggle T4×2 + lokal</span></div>
+        <div class="route">
+          <div class="st"><h3><i>1</i>Data versioned</h3><p>1.920 train + 480 test. EDA, aHash dedup, denoise NLM bila noise σ &gt; 6. Hash daftar file disimpan bersama embedding.</p></div>
+          <div class="st"><h3><i>2</i>Teacher 7B (preliminary)</h3><p>Embedding beku <code>[CLS ‖ mean-patch]</code> 8.192-d → K-Means 32 + sub-cluster → review kelompok → kNN refine → 1.854 pseudo-label berbobot.</p></div>
+          <div class="st"><h3><i>3</i>Distilasi ke student</h3><p>DINOv3 ViT-B/16 beku, resep head sama (StandardScaler + LogReg, sample weight). OOF 5-fold dan kesepakatan dengan teacher dicatat di <code>model_card.json</code>.</p></div>
+        </div>
+      </div>
+      <div class="zone z2">
+        <div class="zh"><h2>Rilis</h2><span>GitHub Actions · HF Hub</span></div>
+        <div class="route">
+          <div class="st"><h3><i>4</i>Model registry</h3><p>Hugging Face model repo: <code>backbone.onnx</code>, <code>head.npz</code>, model card dengan SHA-256, metrik, versi library.</p></div>
+          <div class="st gate"><h3><i>5</i>Quality gate</h3><p>Pytest kontrak API + ambang: kesepakatan ≥ 90%, tiap kelas ≥ 75%, selisih ONNX vs PyTorch &lt; 1e-3. Gagal = tidak rilis.</p></div>
+          <div class="st"><h3><i>6</i>Build dan smoke test</h3><p>Image Docker tanpa PyTorch (ONNX Runtime CPU), health check, lalu push otomatis ke Space.</p></div>
+        </div>
+      </div>
+      <div class="zone z3">
+        <div class="zh"><h2>Produksi dan monitoring</h2><span>online · HF Spaces Docker</span></div>
+        <div class="route">
+          <div class="st"><h3><i>7</i>Serving</h3><p>FastAPI <code>/api/predict</code>: preprocessing identik dengan training (modul <code>waste_core</code> dipakai bersama) → ONNX → head NumPy → label, probabilitas, saran pembuangan.</p></div>
+          <div class="st"><h3><i>8</i>Logging prediksi</h3><p>Setiap permintaan: kelas, confidence, margin, noise σ, latensi, versi model ke <code>predictions.jsonl</code>. Gambar tidak disimpan kecuali confidence rendah dan diizinkan.</p></div>
+          <div class="st"><h3><i>9</i>Deteksi drift</h3><p><code>/api/stats</code> dan <code>/metrics</code> (Prometheus): PSI distribusi kelas vs prior training, rasio confidence &lt; 0,6, noise σ vs referensi, latensi p50/p95.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="loop">
+      <strong>Loop umpan balik</strong>
+      <ol>
+        <li>Alert drift / confidence rendah</li>
+        <li>Antrian review</li>
+        <li>Label per kelompok (cluster)</li>
+        <li>Pseudo-label baru</li>
+        <li>Latih ulang teacher + student</li>
+        <li>Gate → rilis versi baru</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in cols">
+  <div>
+    <h2>Kenapa distilasi, bukan deploy 7B</h2>
+    <p>Bobot 7B fp32 sekitar 27 GB dan butuh dua GPU T4 hanya untuk memuatnya. Student memakai keluarga backbone yang sama, sehingga ruang fiturnya mirip, dan dilatih dari pseudo-label teacher yang sudah direview. Hasil preliminary tidak diubah: teacher dan submission tetap seperti saat dikumpulkan.</p>
+  </div>
+  <div>
+    <h2>Kesamaan training dan serving</h2>
+    <ul>
+      <li>Satu modul preprocessing dipakai skrip training dan API.</li>
+      <li>Head disimpan sebagai angka, dievaluasi NumPy; uji otomatis memastikan hasilnya sama dengan scikit-learn.</li>
+      <li>ONNX diverifikasi terhadap PyTorch sebelum disimpan.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Pemicu latih ulang</h2>
+    <ul>
+      <li>PSI kelas &gt; 0,25 pada 500 permintaan terakhir.</li>
+      <li>Lebih dari 30% prediksi berconfidence &lt; 0,6.</li>
+      <li>Median noise σ input jauh di atas referensi training.</li>
+      <li>Kelas baru atau sumber kamera baru.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+  <h2 style="font-size:22px;margin-bottom:12px">Komponen dan alat</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Tahap</th><th>Alat</th><th>Artefak</th><th>Penanggung jawab otomatis</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Tahap">Data</td><td data-l="Alat">Kaggle Dataset, aHash, OpenCV NLM</td><td data-l="Artefak">embeddings_*.npz + daftar file</td><td data-l="Otomatis">validasi urutan file sebelum dipakai</td></tr>
+      <tr><td data-l="Tahap">Pelabelan</td><td data-l="Alat">K-Means, review montase, kNN vote</td><td data-l="Artefak">pseudo_labels.csv (label, bobot)</td><td data-l="Otomatis">cek ukuran cluster, kuota manual ≤ 5/kelas</td></tr>
+      <tr><td data-l="Tahap">Training</td><td data-l="Alat">timm, scikit-learn, PyTorch</td><td data-l="Artefak">backbone.onnx, head.npz</td><td data-l="Otomatis">OOF 5-fold, uji paritas ONNX</td></tr>
+      <tr><td data-l="Tahap">Registry</td><td data-l="Alat">Hugging Face Hub</td><td data-l="Artefak">model_card.json (hash, metrik)</td><td data-l="Otomatis">versi per tanggal rilis</td></tr>
+      <tr><td data-l="Tahap">CI/CD</td><td data-l="Alat">GitHub Actions, Docker, pytest</td><td data-l="Artefak">image Docker</td><td data-l="Otomatis">quality gate, smoke test</td></tr>
+      <tr><td data-l="Tahap">Serving</td><td data-l="Alat">FastAPI, ONNX Runtime, HF Spaces</td><td data-l="Artefak">/api/predict, UI web</td><td data-l="Otomatis">health check</td></tr>
+      <tr><td data-l="Tahap">Monitoring</td><td data-l="Alat">JSONL log, Prometheus /metrics</td><td data-l="Artefak">predictions.jsonl, review_queue/</td><td data-l="Otomatis">alert PSI dan confidence</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Angka kesepakatan diukur terhadap prediksi teacher, bukan label asli test (label test tidak dipakai). Latensi diukur di CPU laptop pengembang.</p>
+</div>
+</section>
