@@ -29,6 +29,14 @@ def test_health():
     assert client.get("/api/health").json()["status"] == "ok"
 
 
+def test_page_and_assets():
+    """The built-in page and every file it loads must be served (they ship inside the Docker image)."""
+    page = client.get("/")
+    assert page.status_code == 200 and "Pilah Sampah AI" in page.text
+    for path in ("style.css", "app.js", "icon.svg", "fonts/lexend-latin.woff2", "samples/glass.jpg"):
+        assert client.get(f"/static/{path}").status_code == 200, path
+
+
 def test_predict_contract():
     img = np.random.default_rng(0).integers(0, 255, (300, 400, 3), dtype=np.uint8)
     r = client.post("/api/predict", files={"file": ("x.jpg", _jpeg(img), "image/jpeg")})
