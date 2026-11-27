@@ -3,6 +3,8 @@
 !/.gitignore
 !/web/
 !/deploy/
+!/docs/
+!/README.md
 
 # web
 web/node_modules/
