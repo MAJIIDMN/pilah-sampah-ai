@@ -26,6 +26,10 @@ export default function Home() {
   const [card, setCard] = useState(null);
   const [over, setOver] = useState(false);
   const fileRef = useRef(null);
+  const camInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [camera, setCamera] = useState(false);
   const imgRef = useRef(null);
   const pending = useRef(false);
 
@@ -62,6 +66,48 @@ export default function Home() {
       run();
     }
   }, [status.phase, run]);
+
+  function stopCamera() {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCamera(false);
+  }
+
+  useEffect(() => () => streamRef.current?.getTracks().forEach((t) => t.stop()), []);
+
+  useEffect(() => {
+    if (camera && videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current;
+  }, [camera]);
+
+  async function openCamera() {
+    setError("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      camInputRef.current?.click();
+      return;
+    }
+    try {
+      streamRef.current = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+        audio: false,
+      });
+      setResult(null);
+      setCamera(true);
+    } catch (e) {
+      if (e.name === "NotAllowedError") setError("Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pilih foto dari galeri.");
+      else camInputRef.current?.click();
+    }
+  }
+
+  function snap() {
+    const v = videoRef.current;
+    if (!v || !v.videoWidth) return;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    stopCamera();
+    pickSource(c.toDataURL("image/jpeg", 0.92));
+  }
 
   function pickSource(src) {
     setResult(null);
@@ -116,12 +162,12 @@ export default function Home() {
 
             <div className="tool">
               <div
-                className={`stage ${over ? "over" : ""} ${preview ? "has" : ""}`}
+                className={`stage ${over ? "over" : ""} ${preview || camera ? "has" : ""}`}
                 role="button"
                 tabIndex={0}
                 aria-label="Pilih atau jatuhkan foto sampah"
-                onClick={() => fileRef.current?.click()}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
+                onClick={() => !camera && fileRef.current?.click()}
+                onKeyDown={(e) => !camera && (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
                 onDragOver={(e) => (e.preventDefault(), setOver(true))}
                 onDragLeave={() => setOver(false)}
                 onDrop={(e) => (e.preventDefault(), setOver(false), onFile(e.dataTransfer.files[0]))}
@@ -136,7 +182,27 @@ export default function Home() {
                     e.target.value = "";
                   }}
                 />
-                {preview ? (
+                <input
+                  ref={camInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  hidden
+                  onChange={(e) => {
+                    onFile(e.target.files[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {camera ? (
+                  <>
+                    <video ref={videoRef} autoPlay playsInline muted className="cam" />
+                    <div className="camctl" onClick={(e) => e.stopPropagation()}>
+                      <button type="button" className="ghost" onClick={stopCamera}>Batal</button>
+                      <button type="button" className="shutter" onClick={snap} aria-label="Ambil foto" />
+                      <span className="spacer" />
+                    </div>
+                  </>
+                ) : preview ? (
                   <img ref={imgRef} src={preview} alt="Foto yang diklasifikasi" onLoad={onImgLoad} crossOrigin="anonymous" />
                 ) : (
                   <div className="placeholder">
@@ -194,7 +260,7 @@ export default function Home() {
                     {status.phase === "ready" && !busy && (
                       <>
                         <p className="lab small">Model siap</p>
-                        <p className="hint">Pilih foto atau ketuk salah satu contoh di bawah.</p>
+                        <p className="hint">{camera ? "Arahkan kamera ke sampah, lalu tekan tombol bulat." : "Foto langsung dengan kamera, unggah gambar, atau ketuk salah satu contoh di bawah."}</p>
                       </>
                     )}
                     {busy && <p className="lab small">Menganalisis…</p>}
@@ -205,10 +271,26 @@ export default function Home() {
               </div>
             </div>
 
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={camera ? snap : openCamera}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+                {camera ? "Ambil foto" : "Buka kamera"}
+              </button>
+              <button type="button" className="btn" onClick={() => (stopCamera(), fileRef.current?.click())}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 16V4M7 9l5-5 5 5M4 20h16" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Unggah gambar
+              </button>
+            </div>
+
             <div className="samples" aria-label="Contoh gambar">
               <span>Contoh:</span>
               {ORDER.map((c) => (
-                <button key={c} onClick={() => pickSource(`/samples/${c}.jpg`)} title={CATS[c].id}>
+                <button key={c} onClick={() => (stopCamera(), pickSource(`/samples/${c}.jpg`))} title={CATS[c].id}>
                   <img src={`/samples/${c}.jpg`} alt={`Contoh ${CATS[c].id}`} />
                 </button>
               ))}

@@ -49,7 +49,7 @@ npm install
 npm run dev
 ```
 
-Buka <http://localhost:3000>, tunggu tulisan **Model siap**, lalu ketuk salah satu contoh gambar. Unduhan
+Buka <http://localhost:3000>, tunggu tulisan **Model siap**, lalu tekan **Buka kamera**, unggah gambar, atau ketuk salah satu contoh. Kamera butuh HTTPS atau `localhost`. Unduhan
 model pertama sekitar 180 MB; setelah itu model diambil dari cache browser.
 
 > [!NOTE]
