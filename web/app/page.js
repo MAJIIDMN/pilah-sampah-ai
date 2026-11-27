@@ -168,7 +168,6 @@ export default function Home() {
                       </div>
                     </div>
                     <p className="tip">{cat.tip}</p>
-                    <p className="value">{cat.value}</p>
                     <ul className="bars">
                       {result.ranked.map((r) => (
                         <li key={r.label}>

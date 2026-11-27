@@ -63,7 +63,6 @@ h1, h2, h3 { font-family: var(--font-display), sans-serif; letter-spacing: -0.02
 .binname { margin: 8px 0 0; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 .binname::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
 .tip { margin: 16px 0 4px; font-size: 16px; }
-.value { margin: 0; font-size: 14px; color: var(--muted); }
 .bars { list-style: none; padding: 0; margin: auto 0 0; padding-top: 18px; display: grid; gap: 7px; }
 .bars li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: 14px; }
 .track { height: 9px; background: var(--surface); border-radius: 6px; overflow: hidden; }

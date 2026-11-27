@@ -168,7 +168,6 @@ deploy/
 
 - Model hanya mengenal 8 kelas. Foto berisi beberapa jenis sampah sekaligus akan diberi satu label.
 - Belum diuji di ponsel. Model memakai sekitar 0,5–1 GB RAM di browser, jadi ponsel dengan RAM kecil bisa gagal memuatnya.
-- Perkiraan harga bank sampah di halaman web adalah kisaran umum, bukan data resmi.
 
 ## Bantuan
 
