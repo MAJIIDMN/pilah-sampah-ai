@@ -31,8 +31,7 @@ deploy/
 │   └── static/index.html            UI web
 ├── artifacts/model/                 backbone.onnx, head.npz, model_card.json
 ├── tests/test_app.py                kontrak API + quality gate
-├── Dockerfile                       image serving (ONNX Runtime, tanpa PyTorch)
-└── .github/workflows/ci-cd.yml      test -> gate -> build -> deploy ke HF Space
+└── Dockerfile                       image serving (ONNX Runtime, tanpa PyTorch)
 ```
 
 ## Menjalankan lokal

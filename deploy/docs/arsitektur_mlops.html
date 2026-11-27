@@ -89,7 +89,7 @@ td:first-child{font-weight:600;white-space:nowrap}
         <div class="route">
           <div class="st"><h3><i>4</i>Model registry</h3><p>Hugging Face model repo: <code>backbone.onnx</code>, <code>head.npz</code>, model card dengan SHA-256, metrik, versi library.</p></div>
           <div class="st gate"><h3><i>5</i>Quality gate</h3><p>Pytest kontrak API + ambang: kesepakatan ≥ 90%, tiap kelas ≥ 75%, selisih ONNX vs PyTorch &lt; 1e-3. Gagal = tidak rilis.</p></div>
-          <div class="st"><h3><i>6</i>Build dan smoke test</h3><p>Image Docker tanpa PyTorch (ONNX Runtime CPU), health check, lalu push otomatis ke Space.</p></div>
+          <div class="st"><h3><i>6</i>Build dan smoke test</h3><p>GitHub Actions: build web, image Docker tanpa PyTorch, health check dan satu prediksi. Vercel men-deploy web otomatis dari main.</p></div>
         </div>
       </div>
       <div class="zone z3">

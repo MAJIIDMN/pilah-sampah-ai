@@ -5,6 +5,8 @@
 !/deploy/
 !/docs/
 !/README.md
+!/LICENSE
+!/.github/
 
 # web
 web/node_modules/

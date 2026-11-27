@@ -151,10 +151,24 @@ cache `pilah-model-v1` di [web/lib/classifier.js](web/lib/classifier.js) agar br
 
 </details>
 
+## CI/CD
+
+Setiap push dan pull request menjalankan [.github/workflows/ci.yml](.github/workflows/ci.yml):
+
+| Job | Isi |
+| --- | --- |
+| API tests + quality gate | pytest pada API, model direkonstruksi dari potongan fp16 di `web/public/model/` |
+| Web build | `npm ci` dan `npm run build` |
+| Docker smoke test | build image, health check, satu prediksi |
+
+Deploy ditangani integrasi Git Vercel: push ke `main` langsung ke production, setiap pull request
+mendapat preview deployment. Vercel tidak menunggu hasil CI, jadi periksa status CI sebelum merge.
+
 ## Struktur repo
 
 ```text
 web/                    Next.js, inferensi di browser (dideploy ke Vercel)
+.github/workflows/      CI: tes API, build web, smoke test Docker
 deploy/
   training/             reproduksi teacher dan distilasi student
   app/                  FastAPI + halaman web sederhana
