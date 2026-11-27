@@ -175,5 +175,5 @@ Pertanyaan dan laporan bug lewat [GitHub Issues](https://github.com/MAJIIDMN/pil
 
 ## Lisensi
 
-Lisensi kode belum ditentukan. Bobot backbone DINOv3 tunduk pada DINOv3 License dari Meta; lihat
+Kode dirilis dengan lisensi [MIT](LICENSE). Bobot backbone DINOv3 tunduk pada DINOv3 License dari Meta; lihat
 `LICENSE.md` di [timm/vit_base_patch16_dinov3.lvd1689m](https://huggingface.co/timm/vit_base_patch16_dinov3.lvd1689m).
