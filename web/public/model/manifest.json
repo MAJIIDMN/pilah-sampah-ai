@@ -1,0 +1,11 @@
+{
+ "name": "backbone_fp16.onnx",
+ "bytes": 171618431,
+ "parts": [
+  "backbone.onnx.part0",
+  "backbone.onnx.part1",
+  "backbone.onnx.part2",
+  "backbone.onnx.part3",
+  "backbone.onnx.part4"
+ ]
+}
