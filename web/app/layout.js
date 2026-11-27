@@ -1,7 +1,6 @@
 // Fonts are bundled from npm instead of next/font/google so builds never
 // depend on reaching Google Fonts (a failed fetch broke a CI build).
-import "@fontsource-variable/sora";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/lexend";
 import "./globals.css";
 
 export const metadata = {
@@ -11,11 +10,17 @@ export const metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0f1a14" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#2e6b3f" };
+
+// Applies a saved light/dark choice before first paint so the page never flashes the wrong theme.
+const themeInit = `try{var t=localStorage.getItem("pilah-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body>{children}</body>
     </html>
   );
