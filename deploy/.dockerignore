@@ -1,0 +1,8 @@
+.venv
+artifacts/cache
+artifacts/teacher
+artifacts/*.log
+logs
+training
+tests
+**/__pycache__
